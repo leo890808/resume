@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "skills": {
+    "resume-authoring": {
+      "source": "local",
+      "sourceType": "local",
+      "computedHash": "open-resume-resume-authoring-v3"
+    },
+    "create-resume": {
+      "source": "local",
+      "sourceType": "local",
+      "computedHash": "open-resume-create-resume-v2"
+    },
+    "inspector": {
+      "source": "local",
+      "sourceType": "local",
+      "computedHash": "open-resume-inspector-v1"
+    },
+    "template-development": {
+      "source": "local",
+      "sourceType": "local",
+      "computedHash": "open-resume-template-development-v1"
+    },
+    "demo-app": {
+      "source": "local",
+      "sourceType": "local",
+      "computedHash": "open-resume-demo-app-v1"
+    }
+  }
+}
