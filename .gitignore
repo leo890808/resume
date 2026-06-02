@@ -7,3 +7,4 @@ dist
 .env
 .turbo
 apps/demo-viewer/resumes/
+.source

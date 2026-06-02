@@ -19,9 +19,6 @@ export function ensureElementId(el: HTMLElement): void {
 }
 
 export function computeElementPath(el: HTMLElement, root: HTMLElement): string {
-  const id = el.getAttribute(EDITOR_ATTR);
-  if (id) return `[${EDITOR_ATTR}="${id}"]`;
-
   const parts: string[] = [];
   let cur: HTMLElement | null = el;
   while (cur && cur !== root) {

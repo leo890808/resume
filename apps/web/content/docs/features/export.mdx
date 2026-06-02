@@ -1,0 +1,24 @@
+---
+title: Export
+description: Export resumes as PDF or Word documents.
+---
+
+# Export
+
+## PDF
+
+Browser-native `window.print()` with `@page { size: A4 }` CSS. Renders the A4 canvas exactly as it appears.
+
+## Word
+
+Clones the A4 DOM, inlines all computed styles, and downloads as a `.doc` file. Uses the `exportWordDoc()` function from the export module:
+
+```ts
+import { exportWordDoc, exportPdf } from "../export";
+
+// Export as Word document
+await exportWordDoc("My Resume");
+
+// Export as PDF
+exportPdf();
+```

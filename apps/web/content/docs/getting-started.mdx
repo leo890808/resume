@@ -1,0 +1,54 @@
+---
+title: Getting Started
+description: Set up open-resume and create your first resume.
+---
+
+# Getting Started
+
+## Prerequisites
+
+- Node.js >= 18
+- pnpm (recommended), npm, or yarn
+
+## Install the CLI
+
+```bash
+npx @open-resume/cli init my-resume
+cd my-resume
+```
+
+This scaffolds a new project with:
+
+- `package.json` with `@open-resume/core` dependency
+- `resumes/` directory for your resume components
+- `vite.config.ts` pre-configured with the open-resume plugin
+- Skills directory for agent-assisted authoring
+
+## Start development
+
+```bash
+pnpm dev
+```
+
+Opens at `http://localhost:6010`.
+
+## Run the demo viewer
+
+Explore 15 built-in templates:
+
+```bash
+git clone https://github.com/1weiho/open-resume
+pnpm install
+pnpm dev:demo
+```
+
+## Create a resume with Claude Code
+
+```bash
+cd my-resume
+claude
+```
+
+Then describe your background:
+
+> Create a software engineer resume. I have 5 years of experience at Google working on distributed systems.

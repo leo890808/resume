@@ -7,10 +7,19 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./vite": {
+      "types": "./dist/vite/index.d.ts",
+      "import": "./dist/vite/index.js"
+    },
+    "./locale": {
+      "types": "./dist/locale/index.d.ts",
+      "import": "./dist/locale/index.js"
     }
   },
   "files": [
     "dist",
+    "skills",
     "README.md"
   ],
   "scripts": {
@@ -29,12 +38,12 @@
   ],
   "license": "MIT",
   "author": {
-    "name": "1weiho",
-    "url": "https://github.com/1weiho"
+    "name": "leo",
+    "url": "https://github.com/leo890808"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/1weiho/open-resume.git",
+    "url": "git+https://github.com/leo890808/resume.git",
     "directory": "packages/core"
   },
   "publishConfig": {
@@ -45,10 +54,12 @@
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@types/node": "^22.19.17",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "tsdown": "^0.9.9",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^5.4.10"
   },
   "peerDependencies": {
     "react": "^18.0.0",

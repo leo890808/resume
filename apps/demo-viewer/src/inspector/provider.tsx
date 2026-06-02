@@ -189,8 +189,10 @@ export function InspectorProvider({ children }: { children: ReactNode }) {
         const id = resumeIdRef.current;
         const root = rootRef.current ?? document.querySelector<HTMLElement>("[data-inspector-root]");
         if (id && root) {
-          const overrides = buildOverrides(pendingRef.current, root);
-          if (Object.keys(overrides).length > 0) saveAllOverrides(id, overrides);
+          const existing = loadOverrides(id);
+          const pending = buildOverrides(pendingRef.current, root);
+          const merged = mergeOverrides(existing, pending);
+          if (Object.keys(merged).length > 0) saveAllOverrides(id, merged);
         }
       }, 300);
     },
@@ -324,23 +326,10 @@ export function InspectorProvider({ children }: { children: ReactNode }) {
       setPendingCount(0);
       return;
     }
-    const overrides: Record<string, PersistedOverride> = {};
-    for (const [, edits] of pendingRef.current) {
-      const el = edits.el?.isConnected ? edits.el : null;
-      if (!el) continue;
-      const path = computeElementPath(el, root);
-      const style = el.style as unknown as Record<string, string>;
-      const styles: Record<string, string> = {};
-      for (const [key] of edits.originals) {
-        styles[key] = style[key] ?? "";
-      }
-      const override: PersistedOverride = { styles };
-      if (edits.originalText !== null) {
-        override.text = captureOriginalText(el);
-      }
-      overrides[path] = override;
-    }
-    if (Object.keys(overrides).length > 0) saveAllOverrides(id, overrides);
+    const existing = loadOverrides(id);
+    const pending = buildOverrides(pendingRef.current, root);
+    const merged = mergeOverrides(existing, pending);
+    if (Object.keys(merged).length > 0) saveAllOverrides(id, merged);
     pendingRef.current = new Map();
     setPendingCount(0);
   }, [resumeId]);
@@ -372,11 +361,15 @@ export function InspectorProvider({ children }: { children: ReactNode }) {
     const id = resumeIdRef.current;
     const root = rootRef.current ?? document.querySelector<HTMLElement>("[data-inspector-root]");
     if (!id || !root) return;
-    const overrides = buildOverrides(pendingRef.current, root);
-    if (Object.keys(overrides).length > 0) {
-      saveAllOverrides(id, overrides);
-      persistStylesToFile(id, overrides);
+    const existing = loadOverrides(id);
+    const pending = buildOverrides(pendingRef.current, root);
+    const merged = mergeOverrides(existing, pending);
+    if (Object.keys(merged).length > 0) {
+      saveAllOverrides(id, merged);
+      persistStylesToFile(id, merged);
     }
+    pendingRef.current = new Map();
+    setPendingCount(0);
   }, []);
 
   const applyOverrides = useCallback((overrides: Record<string, PersistedOverride>) => {
@@ -490,4 +483,46 @@ function collectTextNodes(node: Node, out: Text[]) {
       collectTextNodes(child, out);
     }
   }
+}
+
+function mergeOverrides(
+  existing: Record<string, PersistedOverride>,
+  pending: Record<string, PersistedOverride>,
+): Record<string, PersistedOverride> {
+  const merged = { ...existing };
+  for (const [path, newOverride] of Object.entries(pending)) {
+    if (merged[path]) {
+      const mergedStyles = {
+        ...merged[path].styles,
+        ...newOverride.styles,
+      };
+      for (const [k, v] of Object.entries(mergedStyles)) {
+        if (v === "" || v === null || v === undefined) {
+          delete mergedStyles[k];
+        }
+      }
+      merged[path] = {
+        ...merged[path],
+        styles: mergedStyles,
+        ...(newOverride.text !== undefined ? { text: newOverride.text } : {}),
+      };
+      if (Object.keys(merged[path].styles).length === 0 && merged[path].text === undefined) {
+        delete merged[path];
+      }
+    } else {
+      const cleanedStyles = { ...newOverride.styles };
+      for (const [k, v] of Object.entries(cleanedStyles)) {
+        if (v === "" || v === null || v === undefined) {
+          delete cleanedStyles[k];
+        }
+      }
+      if (Object.keys(cleanedStyles).length > 0 || newOverride.text !== undefined) {
+        merged[path] = {
+          ...newOverride,
+          styles: cleanedStyles,
+        };
+      }
+    }
+  }
+  return merged;
 }

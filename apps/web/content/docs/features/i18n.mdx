@@ -1,0 +1,30 @@
+---
+title: Internationalization
+description: Built-in locale support with full UI string coverage.
+---
+
+# Internationalization
+
+Built-in locale support with full UI string coverage across four languages.
+
+## Supported locales
+
+| Locale | Import |
+|--------|--------|
+| English | `@open-resume/core/locale` → `en` |
+| 简体中文 | `@open-resume/core/locale` → `zhCN` |
+| 繁體中文 | `@open-resume/core/locale` → `zhTW` |
+| 日本語 | `@open-resume/core/locale` → `ja` |
+
+## Usage
+
+```ts
+import { en, zhCN, zhTW, ja } from "@open-resume/core/locale";
+import type { Locale } from "@open-resume/core/locale";
+```
+
+### Format helpers
+
+```ts
+import { format, plural } from "@open-resume/core/locale";
+```

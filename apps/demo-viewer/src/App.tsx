@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo, Fragment } from "react";
+import { Routes, Route, useNavigate, useParams, Navigate } from "react-router-dom";
 import { ThemeProvider, useTheme } from "./theme";
 import { A4Page } from "@open-resume/core";
 import type { ResumeData } from "@open-resume/core";
@@ -7,7 +8,10 @@ import { InspectOverlay } from "./inspector/overlay";
 import { InspectorPanel } from "./inspector/panel";
 import { CommentWidget } from "./inspector/comment-widget";
 import { ResumeDataProvider, useResumeData, loadData, saveData } from "./inspector/data-store";
+import { loadOverrides } from "./inspector/persist";
 import { LoginPage, isAuthenticated, logout } from "./LoginPage";
+import { exportWordDoc, exportPdf } from "./export";
+
 
 
 /* ================================================================
@@ -265,7 +269,15 @@ function setAllResumeFolderMap(map: Record<string, string>) {
    子組件
    ================================================================ */
 
-function ResumeThumbnail({ Component, data }: { Component: React.ComponentType<{ data: ResumeData }>; data: ResumeData }) {
+function ResumeThumbnail({
+  resumeId,
+  Component,
+  data,
+}: {
+  resumeId: string;
+  Component: React.ComponentType<{ data: ResumeData }>;
+  data: ResumeData;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState<number | null>(null);
 
@@ -282,6 +294,42 @@ function ResumeThumbnail({ Component, data }: { Component: React.ComponentType<{
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!scale) return;
+    const container = wrapRef.current;
+    if (!container) return;
+    const overrides = loadOverrides(resumeId);
+    if (!overrides) return;
+
+    for (const [path, override] of Object.entries(overrides)) {
+      const el = container.querySelector<HTMLElement>(path);
+      if (!el) continue;
+      const style = el.style as unknown as Record<string, string>;
+      for (const [key, value] of Object.entries(override.styles)) {
+        style[key] = value;
+      }
+      if (override.text !== undefined) {
+        const parts: Text[] = [];
+        const collectTextNodes = (node: Node, out: Text[]) => {
+          for (const child of Array.from(node.childNodes)) {
+            if (child instanceof Text) {
+              out.push(child);
+            } else if (child instanceof HTMLElement && !["BR", "SCRIPT", "STYLE"].includes(child.tagName)) {
+              collectTextNodes(child, out);
+            }
+          }
+        };
+        collectTextNodes(el, parts);
+        if (parts.length > 0) {
+          parts[0].data = override.text;
+          for (let i = 1; i < parts.length; i++) {
+            parts[i].data = "";
+          }
+        }
+      }
+    }
+  }, [scale, resumeId]);
 
   return (
     <div ref={wrapRef} className="relative w-full rounded-lg overflow-hidden transition-transform duration-300 group-hover:scale-[1.02]" style={{ aspectRatio: "210/297" }}>
@@ -354,7 +402,7 @@ function ResumeCard({
     <div className="group flex flex-col gap-3">
       <div className="relative cursor-pointer transition-all">
         <div onClick={onView}>
-          <ResumeThumbnail Component={item.Component} data={savedData} />
+          <ResumeThumbnail resumeId={item.id} Component={item.Component} data={savedData} />
         </div>
         <div className="absolute inset-0 hover:bg-black/40 transition-all duration-300 rounded-lg flex items-start justify-end p-2 pointer-events-none">
           <button
@@ -976,89 +1024,7 @@ function ResumeDashboard({
   );
 }
 
-/* ================================================================
-   匯出工具
-   ================================================================ */
 
-async function exportWordDoc(name: string) {
-  const page = document.querySelector('.a4-page');
-  if (!page) return;
-
-  try {
-    const clone = page.cloneNode(true) as HTMLElement;
-    clone.style.boxShadow = 'none';
-    clone.style.margin = '0';
-    clone.style.overflow = 'visible';
-
-    const keyProps = [
-      'display', 'position',
-      'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
-      'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
-      'font-family', 'font-size', 'font-weight', 'font-style',
-      'line-height', 'text-align', 'color', 'background-color',
-      'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
-      'border-top-style', 'border-right-style', 'border-bottom-style', 'border-left-style',
-      'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color',
-      'border-radius', 'gap', 'flex-direction', 'flex-wrap', 'align-items', 'justify-content',
-      'overflow', 'text-decoration', 'white-space', 'word-break', 'width', 'height',
-      'vertical-align', 'list-style', 'float',
-    ];
-
-    function inlineStyles(el: HTMLElement) {
-      const cs = window.getComputedStyle(el);
-      for (const prop of keyProps) {
-        const val = cs.getPropertyValue(prop);
-        if (val && val !== 'none') {
-          el.style.setProperty(prop, val);
-        }
-      }
-      for (let i = 0; i < el.children.length; i++) {
-        inlineStyles(el.children[i] as HTMLElement);
-      }
-    }
-
-    inlineStyles(clone);
-    clone.querySelectorAll('[data-inspector-overlay], [data-inspector-ui]').forEach((el) => el.remove());
-    clone.querySelectorAll('.a4-overflow-indicator').forEach((el) => el.remove());
-
-    const html = `<!DOCTYPE html>
-<html xmlns:o='urn:schemas-microsoft-com:office:office'
-      xmlns:w='urn:schemas-microsoft-com:office:word'
-      xmlns='http://www.w3.org/TR/REC-html40'>
-<head>
-  <meta charset="utf-8">
-  <title>${name}</title>
-  <!--[if gte mso 9]>
-  <xml>
-    <w:WordDocument>
-      <w:View>Print</w:View>
-      <w:Zoom>100</w:Zoom>
-    </w:WordDocument>
-  </xml>
-  <![endif]-->
-  <style>
-    @page { size: A4 portrait; margin: 0; }
-    body { margin: 0; padding: 0; background: white; }
-    .a4-overflow-indicator { display: none !important; }
-  </style>
-</head>
-<body>${clone.outerHTML}</body>
-</html>`;
-
-    const blob = new Blob(['\ufeff' + html], { type: 'application/msword' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${name || 'resume'}.doc`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  } catch (e) {
-    console.error('Word export failed:', e);
-    alert('Word 匯出失敗，請查看控制台錯誤訊息');
-  }
-}
 
 /* ================================================================
    A4 詳情頁
@@ -1125,7 +1091,7 @@ function ResumeView({
                   <div className="fixed inset-0 z-40" onClick={() => setExportOpen(false)} />
                   <div className="absolute right-0 top-full mt-2 z-50 w-40 bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl shadow-2xl overflow-hidden py-1 animate-in fade-in slide-in-from-bottom-2">
                     <button
-                      onClick={() => { setExportOpen(false); window.print(); }}
+                      onClick={() => { setExportOpen(false); exportPdf(data.name || data.profile.name); }}
                       className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
                     >
                       <PrintIcon />
@@ -1219,37 +1185,32 @@ function ResumeView({
    根組件
    ================================================================ */
 
-export default function App() {
-  const [authenticated, setAuthenticated] = useState(() => isAuthenticated());
-  const [selectedId, setSelectedId] = useState<string | null>(() => {
-    const path = window.location.pathname.replace(/^\/+/, "").replace(/\/+$/, "");
-    return path || null;
-  });
+function DashboardPage() {
+  const navigate = useNavigate();
+  return <ResumeDashboard onSelect={(item) => navigate(`/${item.id}`)} />;
+}
 
-  const navigate = useCallback((id: string | null) => {
-    window.history.pushState({ resumeId: id }, "", id ? `/${id}` : "/");
-    setSelectedId(id);
-  }, []);
-
-  useEffect(() => {
-    const onPopState = () => {
-      const path = window.location.pathname.replace(/^\/+/, "").replace(/\/+$/, "");
-      setSelectedId(path || null);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
-
-  const selected = useMemo(
-    () => (selectedId ? (resumes.find((r) => r.id === selectedId) ?? null) : null),
-    [selectedId],
+function ResumePage() {
+  const navigate = useNavigate();
+  const { resumeId } = useParams<{ resumeId: string }>();
+  const item = useMemo(
+    () => (resumeId ? (resumes.find((r) => r.id === resumeId) ?? null) : null),
+    [resumeId],
   );
 
-  useEffect(() => {
-    if (selectedId && !selected) {
-      navigate(null);
-    }
-  }, [selectedId, selected, navigate]);
+  if (!resumeId || !item) return <Navigate to="/" replace />;
+
+  return (
+    <div key={item.id} className="animate-page-enter">
+      <ResumeDataProvider resumeId={item.id} initialData={item.defaultData}>
+        <ResumeView item={item} onBack={() => navigate("/")} />
+      </ResumeDataProvider>
+    </div>
+  );
+}
+
+export default function App() {
+  const [authenticated, setAuthenticated] = useState(() => isAuthenticated());
 
   if (!authenticated) {
     return (
@@ -1262,15 +1223,10 @@ export default function App() {
   return (
     <ThemeProvider>
       <InspectorProvider>
-        <div key={selected?.id ?? "dashboard"} className="animate-page-enter">
-          {selected ? (
-            <ResumeDataProvider resumeId={selected.id} initialData={selected.defaultData}>
-              <ResumeView item={selected} onBack={() => navigate(null)} />
-            </ResumeDataProvider>
-          ) : (
-            <ResumeDashboard onSelect={(item) => navigate(item.id)} />
-          )}
-        </div>
+        <Routes>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/:resumeId" element={<ResumePage />} />
+        </Routes>
       </InspectorProvider>
     </ThemeProvider>
   );

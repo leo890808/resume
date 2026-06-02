@@ -10,3 +10,17 @@ export type {
   Project,
   SkillGroup,
 } from "./components/ResumeTemplate";
+
+export type { OpenResumeConfig, OpenResumeBuildConfig } from "./config";
+export {
+  defaultDesign,
+  designToCssVars,
+  cssVarsToString,
+} from "./lib/design";
+export type {
+  DesignSystem,
+  DesignPalette,
+  DesignFonts,
+  DesignTypeScale,
+} from "./lib/design";
+

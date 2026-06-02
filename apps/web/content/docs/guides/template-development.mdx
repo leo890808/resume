@@ -1,0 +1,28 @@
+---
+title: Template Development
+description: Creating and modifying resume template layouts.
+---
+
+# Template Development
+
+open-resume ships with 4 core layout patterns in `@open-resume/core`:
+
+- **classic** — Traditional single-column
+- **technical** — Terminal/CLI hacker aesthetic
+- **executive** — Premium two-column with dark sidebar
+- **creative** — Modern two-column with accent sidebar
+
+Each layout uses the standard `CSSProperties` + Tailwind rendering pattern and accepts `ResumeData` as a prop.
+
+## Creating a new layout
+
+1. Create a new directory under `apps/demo-viewer/resumes/<your-layout>/`
+2. Write `data.ts` with default `ResumeData`
+3. Write `index.tsx` with your layout component
+4. It appears automatically in the dashboard
+
+## Layout constraints
+
+- All content must fit within **210mm × 297mm** (A4)
+- Use the `<A4Page>` wrapper for overflow detection
+- Follow the `ResumeData` interface for data structure

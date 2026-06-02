@@ -1,0 +1,49 @@
+---
+title: Overview
+description: What is open-resume and how to get started.
+---
+
+# open-resume
+
+A resume framework built for agents. Describe your resume in natural language — your coding agent writes the React. open-resume handles the A4 canvas, overflow detection, inspector, i18n, and PDF/Word export so the agent can focus on content.
+
+Every resume renders into a fixed **A4 (210mm × 297mm)** canvas. Pages are arbitrary React components, not a constrained DSL.
+
+## Quick start
+
+```bash
+npx @open-resume/cli init my-resume
+cd my-resume
+pnpm dev
+```
+
+Or run the demo viewer to browse 15 built-in templates:
+
+```bash
+pnpm install
+pnpm dev:demo
+```
+
+Opens at `http://localhost:6010`.
+
+## How it works
+
+1. **Describe** your resume in natural language to Claude Code
+2. **Generate** — your coding agent uses the built-in skills to write React components + data
+3. **Render** — components render into a precise A4 canvas with overflow detection
+4. **Edit** — use the visual inspector to tweak styles, content, and layout
+5. **Export** — download as PDF or Word document
+
+## Project structure
+
+```
+open-resume/
+├── packages/
+│   ├── core/         # @open-resume/core — A4Page, Vite plugin, i18n, design system
+│   └── cli/          # @open-resume/cli — npx open-resume init
+├── apps/
+│   └── demo-viewer/  # Demo app with 15 templates + visual inspector
+├── AGENTS.md         # Development guide + hard rules
+├── skills-lock.json  # Agent skill versioning
+└── vitest.config.ts  # Test setup (jsdom + ResizeObserver)
+```

@@ -1,0 +1,43 @@
+# open-resume — 本次對話摘要
+
+## 目標
+- 對照 open-slide 找出 open-resume 的缺口，分三階段補足改進。
+
+## 已完成
+
+### Phase 1 — 框架核心基礎建設
+- **1.1 CLI 套件**: 建立 `packages/cli/` — `bin` `open-resume`、`init` 子命令、模板目錄（含 resume workspace scaffold）
+- **1.2 Vite 外掛系統**: `packages/core/src/vite/` — `openResumePlugin`（虛擬模組）、`apiPlugin`（REST 路由）、`createViteConfig`
+- **1.3 i18n**: `packages/core/src/locale/` — `types.ts`、en/zhCN/zhTW/ja 四個語系、`format`/`plural` 輔助函式
+- **1.4 react-router-dom 路由**: demo-viewer 從自製 `window.history.pushState` 遷移至 react-router-dom v6（`<BrowserRouter>`、`<Routes>`、`<Route>`）
+- **1.5 子路徑匯出**: 在 `package.json` + `tsdown.config.ts` 中新增 `@open-resume/core/vite` 與 `@open-resume/core/locale`
+
+### Phase 2 — 產品化功能
+- **2.6 設計系統**: `packages/core/src/lib/design.ts` — `DesignSystem` 型別、`designToCssVars`、`cssVarsToString`、`defaultDesign`；從 `@open-resume/core` 匯出
+- **2.7 UI 元件庫**: 新增 `lucide-react` 依賴；建立 `apps/demo-viewer/src/components/ui/` — `Button`、`Input`、`Dialog`
+- **2.10 Comments & Folders API**: 新增 Vite API 路由 `routes/comments.ts` 與 `routes/folders.ts`（GET/POST/PATCH/DELETE/PUT）
+- **2.11 匯出模組**: 建立 `apps/demo-viewer/src/export.ts` — `inlineAllStyles`、`exportWordDoc`、`exportPdf`；將匯出邏輯從 App.tsx 分離
+
+### Phase 3 — 開發體驗與品質
+- **3.13 AGENTS.md**: 建立根目錄 `AGENTS.md`（中文開發指南、changeset 規則、鐵律）；簡化 `CLAUDE.md` 為引用 `AGENTS.md`
+- **3.15 Skills 重組**: 將 3 個 skill 從 `.agents/skills/` 移至 `packages/core/skills/`；註冊到 `skills-lock.json`；加入 core 套件 `files`
+- **3.16 測試基礎建設**: 新增 `@testing-library/react`、`jsdom`；建立 `vitest.setup.ts`（含 ResizeObserver polyfill）；5 項測試通過（A4Page ×2、design helpers ×3）
+- **3.17 相依性管理**: 將 `lucide-react`、`@testing-library/react`、`jsdom` 加入 workspace；更新 core `README.md`（含子路徑匯出表格）
+- **3.18 更新文件**: 更新根目錄 README.md 與 README.zh-TW.md，完整反映所有功能與架構變動
+
+## 已取消（延後）
+- **2.8 檔案資產管理**: 需要完整 UI 頁面＋上傳基礎建設，範圍過大
+- **2.9 Babel AST 編輯**: 需要 `@babel/parser` 依賴與深度編輯器整合，暫時擱置
+- **3.12 文件網站**: 需要新的 `apps/web`（Next.js + Fumadocs），延至專用 sprint
+
+## 關鍵檔案
+- `AGENTS.md` — 開發指引、changeset 規則、鐵律（中文）
+- `README.md` / `README.zh-TW.md` — 完整專案說明（英文／繁體中文）
+- `packages/cli/` — CLI 套件（init scaffold、模板）
+- `packages/core/src/vite/` — Vite 外掛（虛擬模組、API 路由）
+- `packages/core/src/locale/` — i18n（4 語系）
+- `packages/core/src/lib/design.ts` — 設計系統型別＋CSS vars 工具
+- `packages/core/skills/` — 5 個內建 skills
+- `apps/demo-viewer/src/components/ui/` — 共用 UI 元件
+- `apps/demo-viewer/src/export.ts` — 匯出模組
+- `vitest.config.ts` + `vitest.setup.ts` — 測試設定

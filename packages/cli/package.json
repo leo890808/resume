@@ -1,0 +1,56 @@
+{
+  "name": "@open-resume/cli",
+  "version": "0.1.0",
+  "description": "Scaffold an open-resume workspace with Claude Code skills preconfigured.",
+  "type": "module",
+  "bin": {
+    "open-resume": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "template",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "prepack": "pnpm build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "resume",
+    "cv",
+    "claude-code",
+    "scaffold"
+  ],
+  "license": "MIT",
+  "author": {
+    "name": "leo",
+    "url": "https://github.com/leo890808"
+  },
+  "homepage": "https://open-resume.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leo890808/resume.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/leo890808/resume/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "prompts": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.17",
+    "@types/prompts": "^2.4.9",
+    "tsdown": "^0.9.9",
+    "typescript": "^5.9.3"
+  }
+}

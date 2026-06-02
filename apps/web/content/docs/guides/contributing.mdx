@@ -1,0 +1,49 @@
+---
+title: Contributing
+description: How to contribute to open-resume development.
+---
+
+# Contributing
+
+## Development setup
+
+```bash
+pnpm install
+pnpm dev:demo
+```
+
+Opens at `http://localhost:6010`.
+
+## Package scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev:demo` | Start demo viewer |
+| `pnpm build` | Build all packages |
+| `pnpm typecheck` | Type-check all packages |
+| `pnpm test` | Run vitest |
+| `pnpm lint` | Biome lint |
+| `pnpm format` | Biome format |
+| `pnpm core <cmd>` | Run command in `@open-resume/core` |
+| `pnpm cli <cmd>` | Run command in `@open-resume/cli` |
+
+## Changesets
+
+If you modify `packages/core` or `packages/cli`, run:
+
+```bash
+pnpm changeset
+```
+
+Select the affected packages and describe the change in a single line.
+
+- `patch` — Bug fixes, minor improvements
+- `minor` — New public API
+- `major` — Breaking changes
+
+## Coding conventions
+
+- No unnecessary comments — use well-named identifiers
+- No new dependencies in `@open-resume/core` (it ships to end users)
+- All skills go in `packages/core/skills/`
+- Test with vitest + testing-library

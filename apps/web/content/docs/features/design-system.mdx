@@ -1,0 +1,65 @@
+---
+title: Design System
+description: Built-in design system types and CSS variable helpers.
+---
+
+# Design System
+
+Built-in `DesignSystem` types with helpers for CSS variable generation.
+
+## Types
+
+```ts
+type DesignSystem = {
+  palette: {
+    bg: string;
+    text: string;
+    accent: string;
+  };
+  fonts: {
+    display: string;
+    body: string;
+  };
+  typeScale: {
+    hero: number;
+    body: number;
+  };
+  radius: number;
+};
+```
+
+## Helpers
+
+```ts
+import {
+  defaultDesign,
+  designToCssVars,
+  cssVarsToString,
+} from "@open-resume/core";
+
+// Generate CSS variables from a design system
+const vars = designToCssVars(defaultDesign);
+// → { "--or-bg": "#ffffff", "--or-text": "#171717", ... }
+
+// Convert to CSS string
+const css = cssVarsToString(vars);
+// → "  --or-bg: #ffffff;\n  --or-text: #171717;\n  ..."
+```
+
+## Default design
+
+```ts
+const defaultDesign: DesignSystem = {
+  palette: {
+    bg: "#ffffff",
+    text: "#171717",
+    accent: "#000000",
+  },
+  fonts: {
+    display: 'Georgia, "Times New Roman", serif',
+    body: '-apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif',
+  },
+  typeScale: { hero: 32, body: 11 },
+  radius: 4,
+};
+```

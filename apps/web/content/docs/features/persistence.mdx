@@ -1,0 +1,21 @@
+---
+title: Persistence
+description: Dual-layer persistence with localStorage and server API.
+---
+
+# Persistence
+
+Edits are saved automatically with a dual-layer persistence system.
+
+## localStorage
+
+Immediate auto-save with 300ms debounce. All edits survive page refreshes.
+
+## Server API
+
+Vite dev middleware writes to disk:
+
+- `data.ts` — `ResumeData` as a TypeScript module
+- `style-overrides.json` — Inspector style overrides
+
+Overrides survive server restarts.

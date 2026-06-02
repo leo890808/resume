@@ -1,0 +1,38 @@
+---
+title: API Endpoints
+description: Dev server API endpoints for persistence and management.
+---
+
+# API Endpoints
+
+The Vite plugin (included in `@open-resume/core/vite`) registers middleware endpoints on the dev server.
+
+## Save & Load
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `POST` | `/__save-resume` | Save ResumeData to `data.ts` |
+| `POST` | `/__save-styles` | Save inspector overrides to `style-overrides.json` |
+| `GET` | `/__load-resume?resumeId=` | Load `data.ts` as JSON |
+| `GET` | `/__load-styles?resumeId=` | Load `style-overrides.json` |
+| `POST` | `/__duplicate-resume` | Copy entire resume directory |
+
+## Comments
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/__comments?resumeId=` | List comments |
+| `POST` | `/__comments` | Add a comment |
+| `PATCH` | `/__comments?id=&resumeId=` | Update a comment |
+| `PUT` | `/__comments?id=&resumeId=` | Replace a comment |
+| `DELETE` | `/__comments?id=&resumeId=` | Remove a comment |
+
+## Folders
+
+| Method | Endpoint | Purpose |
+|--------|----------|---------|
+| `GET` | `/__folders` | List folder manifest |
+| `POST` | `/__folders` | Create a folder |
+| `PATCH` | `/__folders?id=` | Rename a folder |
+| `DELETE` | `/__folders?id=` | Delete a folder |
+| `PUT` | `/__folders/assign` | Assign resume to folder |

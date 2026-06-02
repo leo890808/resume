@@ -1,0 +1,36 @@
+---
+title: A4 Canvas
+description: How the A4 hard canvas works with overflow detection.
+---
+
+# A4 Canvas
+
+The `<A4Page>` component enforces strict **210mm × 297mm** boundaries using `ResizeObserver`. Any content that exceeds these bounds is flagged for review.
+
+## Usage
+
+```tsx
+import { A4Page } from "@open-resume/core";
+
+function MyResume() {
+  return (
+    <A4Page onOverflow={(warnings) => console.warn(warnings)}>
+      <YourContent />
+    </A4Page>
+  );
+}
+```
+
+## Overflow detection
+
+- Elements overflowing the A4 boundary get a **visual red alert** with exact pixel deltas
+- The `onOverflow` callback reports all overflowing elements with their offset amounts
+- A hidden `data-agent-overflow` attribute is set on overflowing elements for programmatic agent reading
+
+## Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `children` | `ReactNode` | Page content |
+| `onOverflow` | `(warnings: string[]) => void` | Callback when content overflows |
+| `noPadding` | `boolean` | Remove default A4 padding |

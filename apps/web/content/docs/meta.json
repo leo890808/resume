@@ -1,0 +1,27 @@
+[
+  {
+    "type": "page",
+    "title": "Overview",
+    "root": true,
+    "pages": [
+      "index",
+      "getting-started",
+      "---Features---",
+      "features/a4-canvas",
+      "features/templates",
+      "features/inspector",
+      "features/i18n",
+      "features/persistence",
+      "features/export",
+      "features/design-system",
+      "features/api-endpoints",
+      "features/cli",
+      "---Guides---",
+      "guides/adding-resume",
+      "guides/template-development",
+      "guides/contributing",
+      "---Reference---",
+      "reference/resume-data"
+    ]
+  }
+]

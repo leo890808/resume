@@ -1,0 +1,64 @@
+---
+title: Adding a Resume
+description: How to add a new resume template to the demo viewer.
+---
+
+# Adding a Resume
+
+Create a new directory under `apps/demo-viewer/resumes/`:
+
+```
+resumes/<my-resume>/
+├── data.ts       # export const defaultData: ResumeData = { ... }
+└── index.tsx     # export default component + export { defaultData }
+```
+
+No registration needed — `import.meta.glob` picks it up automatically.
+
+## Example
+
+```tsx
+// resumes/my-resume/data.ts
+import type { ResumeData } from "@open-resume/core";
+
+export const defaultData: ResumeData = {
+  profile: {
+    name: "Jane Doe",
+    title: "Software Engineer",
+    email: "jane@example.com",
+    phone: "+1 555-0123",
+    location: "San Francisco, CA",
+    summary: "Passionate engineer with 5 years of experience...",
+  },
+  experience: [
+    {
+      company: "Tech Corp",
+      role: "Senior Engineer",
+      startDate: "2021-01",
+      endDate: "Present",
+      highlights: ["Led team of 5 engineers", "Shipped 3 major features"],
+    },
+  ],
+  skills: [
+    { category: "Languages", items: ["TypeScript", "Python", "Go"] },
+  ],
+};
+```
+
+```tsx
+// resumes/my-resume/index.tsx
+import type { ResumeData } from "@open-resume/core";
+import { defaultData } from "./data";
+
+export { defaultData };
+
+export default function MyResume({ data }: { data: ResumeData }) {
+  return (
+    <div className="p-8">
+      <h1 className="text-2xl font-bold">{data.profile.name}</h1>
+      <p className="text-sm">{data.profile.title}</p>
+      {/* Render the rest of the resume */}
+    </div>
+  );
+}
+```

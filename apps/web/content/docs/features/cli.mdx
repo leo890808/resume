@@ -1,0 +1,40 @@
+---
+title: CLI
+description: The @open-resume/cli package for scaffolding projects.
+---
+
+# CLI
+
+The `@open-resume/cli` package provides a `npx open-resume init` command to scaffold new projects.
+
+## Usage
+
+```bash
+npx @open-resume/cli init my-resume
+```
+
+## What it scaffolds
+
+- `package.json` with `@open-resume/core` as a dependency
+- `vite.config.ts` pre-configured with the open-resume Vite plugin
+- `resumes/` directory — add your resume components here
+- `skills/` directory with built-in agent skills
+- `AGENTS.md` with development guidelines
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `init <name>` | Scaffold a new open-resume project |
+
+## Options
+
+- `--template <name>` — Start from a built-in template
+- `--pnpm` — Use pnpm (auto-detected)
+- `--npm` — Use npm
+- `--yarn` — Use yarn
+- `--bun` — Use bun
+
+## Package manager detection
+
+The CLI auto-detects your package manager from the project root. If it can't determine one, it defaults to pnpm.
